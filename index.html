@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UJIAN SEKOLAH TAHUN AJARAN 2025/2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none !important; }
+        .nav-btn { width: 40px; height: 40px; border-radius: 5px; font-weight: bold; cursor: pointer; border: 1px solid #cbd5e1; }
+        .nav-btn.answered { background-color: #3b82f6; color: white; border-color: #2563eb; }
+        .nav-btn.active { border: 3px solid #f59e0b; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-blue-800 text-white p-4 shadow-md">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-center gap-4 text-center">
+            <img src="https://i.ibb.co.com/Kxpk1Q54/Screenshot-2024-08-29-125749.png" alt="Logo Sekolah" class="w-16 h-16 md:w-20 md:h-20 bg-white p-1 rounded-full shadow-sm object-cover">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">UJIAN SEKOLAH TAHUN AJARAN 2025/2026</h1>
+                <h2 class="text-lg md:text-xl">SMP NEGERI 1 KARIMUN - BIDANG STUDI SENI MUSIK</h2>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto mt-6 p-4">
+        
+        <!-- HALAMAN LOGIN / MASUK -->
+        <section id="login-screen" class="bg-white p-6 rounded-lg shadow-lg">
+            <h3 class="text-xl font-bold mb-4 border-b pb-2">Data Peserta Ujian</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-semibold mb-1">Nama Lengkap</label>
+                    <input type="text" id="input-nama" class="w-full border p-2 rounded focus:outline-blue-500" placeholder="Masukkan nama Anda" required>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Jenis Kelamin</label>
+                    <select id="input-jk" class="w-full border p-2 rounded focus:outline-blue-500" required>
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Kelas</label>
+                    <select id="input-kelas" class="w-full border p-2 rounded focus:outline-blue-500" required>
+                        <option value="">Pilih Kelas</option>
+                        <option value="9.1">9.1</option>
+                        <option value="9.2">9.2</option>
+                        <option value="9.3">9.3</option>
+                        <option value="9.4">9.4</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Token Ujian</label>
+                    <input type="text" id="input-token" class="w-full border p-2 rounded bg-yellow-50 focus:outline-yellow-500" placeholder="Masukkan Token" required>
+                </div>
+                <button onclick="mulaiUjian()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded mt-4 transition">
+                    MULAI UJIAN
+                </button>
+            </div>
+        </section>
+
+        <!-- HALAMAN UJIAN -->
+        <section id="exam-screen" class="hidden">
+            <div class="flex flex-col md:flex-row gap-6">
+                
+                <!-- Area Soal -->
+                <div class="md:w-3/4 bg-white p-6 rounded-lg shadow-lg relative">
+                    <!-- Indikator Kecurangan -->
+                    <div id="cheat-warning" class="hidden mb-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4">
+                        <p class="font-bold">Peringatan Kecurangan!</p>
+                        <p>Anda terdeteksi berpindah layar. Poin Anda dikurangi 2. Total pelanggaran: <span id="cheat-count">0</span></p>
+                    </div>
+
+                    <div class="flex justify-between items-center border-b pb-2 mb-4">
+                        <h3 class="text-xl font-bold">Soal No. <span id="current-question-num">1</span></h3>
+                        <div class="text-sm bg-gray-200 px-3 py-1 rounded font-mono">Total: 50 Soal</div>
+                    </div>
+
+                    <div id="question-text" class="text-lg mb-6 whitespace-pre-line">
+                        <!-- Teks soal akan muncul di sini -->
+                    </div>
+
+                    <div id="options-container" class="space-y-3">
+                        <!-- Pilihan ganda akan muncul di sini -->
+                    </div>
+
+                    <div class="flex justify-between mt-8 border-t pt-4">
+                        <button onclick="prevQuestion()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded">Sebelumnya</button>
+                        <button onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded">Selanjutnya</button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Soal -->
+                <div class="md:w-1/4 bg-white p-4 rounded-lg shadow-lg h-fit">
+                    <h3 class="font-bold border-b pb-2 mb-4 text-center">Navigasi Soal</h3>
+                    <div id="grid-nav" class="grid grid-cols-5 gap-2 justify-items-center">
+                        <!-- Tombol angka navigasi -->
+                    </div>
+                    <button onclick="konfirmasiKirim()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded mt-6 transition">
+                        SELESAI & KIRIM
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL KUNCI LAYAR (ANTI-CHEAT) -->
+        <div id="lock-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
+            <div class="bg-white p-8 rounded-lg max-w-md w-full text-center">
+                <div class="text-red-600 text-6xl mb-4">⚠️</div>
+                <h2 class="text-2xl font-bold text-red-600 mb-2">PELANGGARAN TERDETEKSI!</h2>
+                <p class="mb-4">Anda telah berpindah layar atau keluar dari halaman ujian. Sesuai aturan, poin Anda dikurangi 2 Poin.</p>
+                <p class="mb-4 font-bold">Silahkan minta Token Baru kepada pengawas untuk melanjutkan ujian.</p>
+                
+                <input type="text" id="input-new-token" class="w-full border-2 border-red-300 p-3 rounded mb-4 text-center text-xl uppercase" placeholder="TOKEN BARU">
+                <button onclick="bukaKunciUjian()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded">
+                    LANJUTKAN UJIAN
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL LOADING PENGIRIMAN -->
+        <div id="loading-modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center">
+            <div class="bg-white p-8 rounded-lg text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p class="text-lg font-bold">Sedang Mengirim Jawaban...</p>
+                <p class="text-sm text-gray-500">Mohon jangan tutup halaman ini.</p>
+            </div>
+        </div>
+
+        <!-- MODAL CUSTOM ALERT (Pengganti Alert Bawaan) -->
+        <div id="custom-alert-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
+            <div class="bg-white p-6 rounded-lg max-w-sm w-full text-center">
+                <p id="custom-alert-text" class="text-lg mb-6 font-semibold whitespace-pre-line"></p>
+                <button onclick="closeCustomAlert()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold">OK</button>
+            </div>
+        </div>
+
+        <!-- MODAL CUSTOM CONFIRM (Pengganti Confirm Bawaan) -->
+        <div id="custom-confirm-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
+            <div class="bg-white p-6 rounded-lg max-w-sm w-full text-center">
+                <p id="custom-confirm-text" class="text-lg mb-6 font-semibold whitespace-pre-line"></p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="closeCustomConfirm()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded font-bold">Batal</button>
+                    <button onclick="proceedCustomConfirm()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold">Ya, Kirim</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // FUNGSI MODAL CUSTOM (PENGGANTI ALERT/CONFIRM BROWSER)
+        // ==========================================
+        let alertCallback = null;
+        let confirmCallback = null;
+
+        function customAlert(msg, callback = null) {
+            document.getElementById('custom-alert-text').innerText = msg;
+            document.getElementById('custom-alert-modal').classList.remove('hidden');
+            alertCallback = callback;
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert-modal').classList.add('hidden');
+            if (alertCallback) {
+                alertCallback();
+                alertCallback = null;
+            }
+        }
+
+        function customConfirm(msg, callback) {
+            document.getElementById('custom-confirm-text').innerText = msg;
+            document.getElementById('custom-confirm-modal').classList.remove('hidden');
+            confirmCallback = callback;
+        }
+
+        function closeCustomConfirm() {
+            document.getElementById('custom-confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        function proceedCustomConfirm() {
+            document.getElementById('custom-confirm-modal').classList.add('hidden');
+            if (confirmCallback) {
+                confirmCallback();
+                confirmCallback = null;
+            }
+        }
+
+        // ==========================================
+        // KONFIGURASI UTAMA
+        // ==========================================
+        // PASTE URL DEPLOY GOOGLE APPS SCRIPT ANDA DI SINI:
+        const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1y-qo3_W_WclfI3lC2JkKC94iZb6rs18mp85r4yw8YjcIcgj0PUuL4gVqDvOf11ZAjQ/exec"; 
+        
+        // Urutan Token sesuai permintaan
+        const TOKEN_LIST = ["MUSIK123", "SM 123", "SENI 2026", "SM2026"];
+        
+        // Data State Ujian
+        let currentTokenIndex = 0;
+        let cheatCount = 0;
+        let activeQuestionIndex = 0;
+        let userAnswers = {}; // Format: { 0: "A", 1: "C", ... }
+        let historyTokenTerpakai = [];
+        let isExamActive = false;
+        
+        // Data Siswa
+        let studentData = {
+            nama: "",
+            jk: "",
+            kelas: ""
+        };
+
+        // ==========================================
+        // DATABASE SOAL (50 SOAL)
+        // ==========================================
+        const questions = [
+            { no: 1, text: "Saat membuat kreasi musik sederhana, kelompok siswa menggunakan botol bekas dan kaleng sebagai alat musik. Sikap tersebut menunjukkan ....", options: ["A. Pemborosan alat", "B. Kurangnya kreativitas", "C. Pemanfaatan benda sekitar secara kreatif", "D. Ketidakseriusan bermusik"], answer: "C" },
+            { no: 2, text: "Dalam bernyanyi bersama, seorang siswa bernyanyi terlalu keras dibanding teman lainnya. Dampak yang terjadi adalah ....", options: ["A. Lagu terdengar lebih harmonis", "B. Kekompakan kelompok terganggu", "C. Tempo lagu menjadi cepat", "D. Lagu menjadi lebih menarik"], answer: "B" },
+            { no: 3, text: "Perhatikan kegiatan berikut!\n1. Menentukan tema lagu\n2. Memilih alat musik sederhana\n3. Mengatur kerja sama kelompok\n4. Menghafal rumus matematika\nLangkah membuat kreasi musik sederhana ditunjukkan oleh nomor ....", options: ["A. 1, 2, dan 3", "B. 1 dan 4", "C. 2 dan 4", "D. 3 dan 4"], answer: "A" },
+            { no: 4, text: "Seorang siswa memilih tempo lambat saat menyanyikan lagu bertema perpisahan. Pemilihan tempo tersebut bertujuan untuk ....", options: ["A. Membuat lagu lebih lucu", "B. Menyesuaikan suasana lagu", "C. Mengurangi durasi lagu", "D. Mempermudah hafalan lirik"], answer: "B" },
+            { no: 5, text: "Dalam membuat kreasi musik sederhana, penggunaan alat musik ritmis berfungsi untuk ....", options: ["A. Membawa melodi lagu", "B. Mengatur irama dan ketukan", "C. Menentukan kostum pemain", "D. Mengatur tinggi rendah nada"], answer: "B" },
+            { no: 6, text: "Seorang siswa tampil bernyanyi tanpa ekspresi saat membawakan lagu semangat. Akibatnya adalah ....", options: ["A. Lagu lebih mudah dipahami", "B. Penampilan menjadi kurang menarik", "C. Tempo lagu berubah", "D. Suara menjadi lebih tinggi"], answer: "B" },
+            { no: 7, text: "Kelompok musik siswa berhasil tampil kompak karena setiap anggota ....", options: ["A. Bermain sendiri-sendiri", "B. Mengikuti tempo dan kerja sama kelompok", "C. Mengutamakan suara paling keras", "D. Mengubah lagu saat tampil"], answer: "B" },
+            { no: 8, text: "Saat membuat kreasi lagu sederhana, seorang siswa menambahkan tepukan tangan agar lagu lebih menarik. Kegiatan tersebut termasuk ....", options: ["A. Improvisasi musik", "B. Kesalahan irama", "C. Perubahan nada dasar", "D. Penghilangan tempo"], answer: "A" },
+            { no: 9, text: "Dalam pertunjukan musik sederhana, latihan rutin sangat penting karena ....", options: ["A. Membuat pertunjukan selesai lebih cepat", "B. Mengurangi jumlah pemain", "C. Membantu menghasilkan penampilan yang baik dan kompak", "D. Membuat lagu menjadi lebih Panjang"], answer: "C" },
+            { no: 10, text: "Setelah mendengarkan sebuah lagu daerah, seorang siswa dapat menjelaskan makna lirik, tempo, dan suasana lagu. Kegiatan tersebut termasuk ....", options: ["A. Menghafal lagu", "B. Mengaransemen lagu", "C. Menganalisis musik", "D. Menciptakan lagu"], answer: "C" },
+            { no: 11, text: "Seorang siswa memberikan pendapat tentang kelebihan dan kekurangan sebuah penampilan musik dengan bahasa yang sopan. Sikap tersebut menunjukkan ....", options: ["A. Kritik yang menjatuhkan", "B. Sikap apresiatif terhadap karya musik", "C. Ketidaksukaan terhadap musik", "D. Persaingan antarpemain musik"], answer: "B" },
+            { no: 12, text: "Sebuah lagu bertempo lambat dan menggunakan tangga nada minor. Kemungkinan suasana yang ingin disampaikan adalah ....", options: ["A. Semangat perjuangan", "B. Keceriaan", "C. Kesedihan dan haru", "D. Kemarahan"], answer: "C" },
+            { no: 13, text: "Perhatikan pernyataan berikut!\n1. Menjelaskan isi lagu\n2. Menilai teknik vokal penyanyi\n3. Menentukan harga alat musik\n4. Menjelaskan pesan lagu\nKegiatan mengulas musik ditunjukkan oleh nomor ....", options: ["A. 1, 2, dan 4", "B. 1 dan 3", "C. 2 dan 3", "D. 3 dan 4"], answer: "A" },
+            { no: 14, text: "Seorang siswa mengapresiasi pertunjukan musik dengan memberikan tepuk tangan setelah penampilan selesai. Tindakan tersebut menunjukkan ....", options: ["A. Sikap mengejek", "B. Rasa bosan terhadap pertunjukan", "C. Penghargaan terhadap karya seni", "D. Ketidakpedulian terhadap musik"], answer: "C" },
+            { no: 15, text: "Dalam sebuah ulasan musik, penjelasan tentang cepat lambatnya lagu termasuk pembahasan unsur ....", options: ["A. Harmoni", "B. Tempo", "C. Birama", "D. Dinamika"], answer: "B" },
+            { no: 16, text: "Seorang siswa menyimpulkan bahwa lagu nasional dapat membangkitkan semangat persatuan bangsa. Kesimpulan tersebut diperoleh melalui kegiatan ....", options: ["A. Bermain musik", "B. Analisis isi lagu", "C. Menyalin lirik lagu", "D. Membuat alat musik"], answer: "B" },
+            { no: 17, text: "Dalam sebuah pertunjukan musik, penyanyi mampu menjiwai lagu sehingga penonton ikut merasakan emosi lagu tersebut. Hal yang paling berpengaruh adalah ....", options: ["A. Kostum penyanyi", "B. Ekspresi dan penghayatan", "C. Jumlah penonton", "D. Ukuran panggung"], answer: "B" },
+            { no: 18, text: "Mengapresiasi karya musik dengan baik dapat dilakukan dengan cara ....", options: ["A. Memberikan komentar kasar", "B. Menghargai usaha dan kreativitas pencipta lagu", "C. Membandingkan secara berlebihan", "D. Meniru karya tanpa izin"], answer: "B" },
+            { no: 19, text: "Seorang siswa menilai bahwa penggunaan alat musik tradisional dalam lagu modern membuat lagu lebih unik dan menarik. Pernyataan tersebut merupakan bentuk ....", options: ["A. Kritik tidak membangun", "B. Apresiasi terhadap inovasi musik", "C. Penolakan budaya tradisional", "D. Kesalahan dalam analisis musik"], answer: "B" },
+            { no: 20, text: "Setelah pertunjukan musik selesai, panitia menyimpan rekaman video dan foto kegiatan. Tujuan utama dokumentasi tersebut adalah ....", options: ["A. Mengurangi jumlah penonton", "B. Menjadi arsip dan bahan evaluasi kegiatan", "C. Menggantikan latihan musik", "D. Menentukan harga tiket pertunjukan"], answer: "B" },
+            { no: 21, text: "Seorang siswa merekam latihan musik menggunakan telepon genggam agar dapat mengetahui kesalahan saat tampil. Manfaat dokumentasi tersebut adalah ....", options: ["A. Menambah jumlah pemain", "B. Sebagai bahan evaluasi penampilan", "C. Mengubah jenis musik", "D. Mengurangi waktu Latihan"], answer: "B" },
+            { no: 22, text: "Perhatikan kegiatan berikut!\n1. Mengambil foto pertunjukan musik\n2. Merekam video penampilan\n3. Menyusun laporan kegiatan\n4. Menghapus seluruh hasil rekaman\nKegiatan dokumentasi musik ditunjukkan oleh nomor ....", options: ["A. 1, 2, dan 3", "B. 1 dan 4", "C. 2 dan 4", "D. 3 dan 4"], answer: "A" },
+            { no: 23, text: "Dalam dokumentasi pertunjukan musik, kualitas suara rekaman harus diperhatikan agar ....", options: ["A. Video menjadi lebih pendek", "B. Informasi musik dapat diterima dengan jelas", "C. Penonton menjadi lebih sedikit", "D. Rekaman cepat selesai"], answer: "B" },
+            { no: 24, text: "Seorang siswa mengunggah hasil dokumentasi musik sekolah ke media sosial dengan bahasa yang sopan dan positif. Sikap tersebut menunjukkan ....", options: ["A. Pemanfaatan teknologi secara bertanggung jawab", "B. Penyalahgunaan media sosial", "C. Sikap tidak menghargai karya", "D. Kurangnya etika digital"], answer: "A" },
+            { no: 25, text: "Dokumentasi musik dapat membantu melestarikan budaya daerah karena ....", options: ["A. Mengurangi minat masyarakat terhadap musik", "B. Menyimpan rekaman karya musik untuk generasi berikutnya", "C. Menghilangkan ciri khas musik daerah", "D. Membatasi pertunjukan musik tradisional"], answer: "B" },
+            { no: 26, text: "Dalam sebuah pertunjukan musik, tim dokumentasi harus bekerja sama dengan baik agar ....", options: ["A. Rekaman dapat berjalan lancar dan lengkap", "B. Jumlah penonton berkurang", "C. Pertunjukan selesai lebih cepat", "D. Lagu menjadi lebih pendek"], answer: "A" },
+            { no: 27, text: "Seorang siswa membuat video dokumentasi musik dengan menambahkan judul, nama penampil, dan tanggal kegiatan. Tujuan penambahan informasi tersebut adalah ....", options: ["A. Membuat video lebih panjang", "B. Mempermudah identifikasi dokumentasi", "C. Mengurangi kualitas video", "D. Mengubah isi pertunjukan"], answer: "B" },
+            { no: 28, text: "Jika hasil dokumentasi video musik terlihat gelap dan suara kurang jelas, maka hal yang perlu diperbaiki adalah ....", options: ["A. Jumlah pemain musik", "B. Teknik pengambilan gambar dan audio", "C. Jenis lagu yang dimainkan", "D. Tempo lagu"], answer: "B" },
+            { no: 29, text: "Dokumentasi musik tidak hanya berfungsi sebagai arsip, tetapi juga dapat digunakan untuk ....", options: ["A. Menghilangkan karya musik", "B. Menjadi media promosi dan apresiasi karya seni", "C. Mengurangi kreativitas pemain musik", "D. Mengganti seluruh latihan musik"], answer: "B" },
+            { no: 30, text: "Seorang siswa ingin membuat lagu bertema persahabatan dengan suasana ceria. Tangga nada yang paling tepat digunakan adalah ....", options: ["A. Minor", "B. Pentatonis", "C. Mayor", "D. Kromatis"], answer: "C" },
+            { no: 31, text: "Dalam proses membuat lagu, langkah pertama yang paling tepat dilakukan adalah ....", options: ["A. Menentukan tema lagu", "B. Membuat rekaman video", "C. Menentukan kostum penampilan", "D. Menyusun tempat pertunjukan"], answer: "A" },
+            { no: 32, text: "Seorang siswa membuat lagu dengan tempo lambat untuk menggambarkan suasana sedih. Pemilihan tempo tersebut menunjukkan bahwa tempo berfungsi untuk ....", options: ["A. Menentukan jumlah pemain", "B. Mengatur suasana lagu", "C. Mengubah lirik lagu", "D. Mengatur tinggi nada"], answer: "B" },
+            { no: 33, text: "Seorang siswa membuat lagu tentang lingkungan hidup agar masyarakat peduli menjaga alam. Fungsi musik yang tampak adalah sebagai media ....", options: ["A. Hiburan semata", "B. Pendidikan dan komunikasi", "C. Perlombaan", "D. Permainan tradisional"], answer: "B" },
+            { no: 34, text: "Dalam membuat lagu, penggunaan lirik yang sesuai tema bertujuan untuk ....", options: ["A. Membuat lagu lebih panjang", "B. Menyampaikan pesan lagu dengan jelas", "C. Mengurangi jumlah nada", "D. Mempercepat tempo lagu"], answer: "B" },
+            { no: 35, text: "Seorang siswa mencoba menggabungkan alat musik tradisional dan modern dalam lagu ciptaannya. Sikap tersebut menunjukkan ....", options: ["A. Kurang kreatif", "B. Tidak memahami musik", "C. Inovasi dalam berkarya musik", "D. Meniru karya orang lain"], answer: "C" },
+            { no: 36, text: "Lagu yang memiliki melodi mudah diingat biasanya lebih mudah ....", options: ["A. Dilupakan pendengar", "B. Diterima dan dinyanyikan kembali oleh pendengar", "C. Diganti liriknya", "D. Diperlambat temponya"], answer: "B" },
+            { no: 37, text: "Seorang siswa memperbaiki bagian lagu yang terdengar tidak selaras setelah mendengarkan hasil rekaman. Sikap tersebut menunjukkan ....", options: ["A. Kemampuan evaluasi dalam berkarya musik", "B. Kurang percaya diri", "C. Tidak menyukai musik", "D. Mengabaikan proses Latihan"], answer: "A" },
+            { no: 38, text: "Keberhasilan dalam membuat lagu tidak hanya ditentukan oleh melodi yang bagus, tetapi juga oleh ....", options: ["A. Harga alat musik yang mahal", "B. Kerja keras, kreativitas, dan latihan", "C. Jumlah penonton", "D. Besarnya panggung pertunjukan"], answer: "B" },
+            { no: 39, text: "Dalam permainan ansambel, setiap pemain harus memperhatikan tempo agar ....", options: ["A. Lagu cepat selesai", "B. Permainan terdengar kompak dan selaras", "C. Suara alat musik lebih keras", "D. Penonton lebih sedikit"], answer: "B" },
+            { no: 40, text: "Saat latihan ansambel, seorang pemain drum bermain terlalu keras sehingga suara alat musik lain tidak terdengar jelas. Sikap yang tepat adalah ....", options: ["A. Tetap bermain keras", "B. Mengurangi volume permainan", "C. Menghentikan permainan", "D. Mengganti lagu"], answer: "B" },
+            { no: 41, text: "Seorang siswa memainkan pianika dalam ansambel untuk membawakan melodi utama lagu. Pianika berfungsi sebagai alat musik ....", options: ["A. Ritmis", "B. Harmonis", "C. Melodis", "D. Tradisional"], answer: "C" },
+            { no: 42, text: "Ansambel campuran berbeda dengan ansambel sejenis karena ....", options: ["A. Menggunakan satu alat musik saja", "B. Menggunakan berbagai jenis alat musik", "C. Tidak membutuhkan latihan", "D. Tidak memiliki melodi"], answer: "B" },
+            { no: 43, text: "Keberhasilan sebuah penampilan ansambel dan vokal sangat dipengaruhi oleh ....", options: ["A. Harga alat musik", "B. Jumlah penonton", "C. Latihan dan kerja sama kelompok", "D. Ukuran panggung"], answer: "C" },
+            { no: 44, text: "Saat tampil vokal solo, rasa percaya diri penting karena ....", options: ["A. Membuat lagu lebih panjang", "B. Membantu penampilan lebih baik di depan penonton", "C. Mengubah nada lagu", "D. Mengurangi jumlah Latihan"], answer: "B" },
+            { no: 45, text: "Dalam latihan vokal, pemanasan suara dilakukan agar ....", options: ["A. Nada menjadi lebih rendah", "B. Suara siap digunakan dan tidak mudah cedera", "C. Lagu menjadi lebih cepat", "D. Penampilan lebih singkat"], answer: "B" },
+            { no: 46, text: "Seorang dirigen menghentikan latihan karena pemain musik tidak mengikuti aba-aba tempo. Akibat dari masalah tersebut adalah ....", options: ["A. Musik terdengar lebih harmonis", "B. Permainan menjadi tidak kompak", "C. Lagu menjadi lebih menarik", "D. Penampilan selesai lebih cepat"], answer: "B" },
+            { no: 47, text: "Dalam pertunjukan vokal, artikulasi yang baik penting agar ....", options: ["A. Lagu menjadi lebih pendek", "B. Penonton memahami lirik lagu dengan jelas", "C. Tempo lagu berubah", "D. Suara menjadi lebih pelan"], answer: "B" },
+            { no: 48, text: "Seorang penyanyi tampil tanpa penghayatan saat membawakan lagu sedih. Dampaknya adalah ....", options: ["A. Penonton lebih memahami lagu", "B. Lagu menjadi lebih cepat", "C. Pesan lagu kurang tersampaikan", "D. Nada lagu menjadi lebih tinggi"], answer: "C" },
+            { no: 49, text: "Dalam bernyanyi kelompok, kerja sama sangat diperlukan agar ....", options: ["A. Lagu menjadi lebih lambat", "B. Penampilan terdengar harmonis", "C. Setiap penyanyi tampil sendiri", "D. Tempo berubah-ubah"], answer: "B" },
+            { no: 50, text: "Penggunaan pernapasan diafragma saat bernyanyi bertujuan untuk ....", options: ["A. Membuat suara lebih pendek", "B. Menghasilkan suara yang stabil dan kuat", "C. Mempercepat tempo lagu", "D. Mengubah nada dasar lagu"], answer: "B" }
+        ];
+
+        // ==========================================
+        // FUNGSI LOGIKA UJIAN
+        // ==========================================
+
+        function mulaiUjian() {
+            const nama = document.getElementById('input-nama').value;
+            const jk = document.getElementById('input-jk').value;
+            const kelas = document.getElementById('input-kelas').value;
+            const token = document.getElementById('input-token').value;
+
+            if (!nama || !jk || !kelas || !token) {
+                customAlert("Mohon lengkapi semua data diri!");
+                return;
+            }
+
+            if (token !== TOKEN_LIST[currentTokenIndex]) {
+                customAlert("Token Salah! Silahkan hubungi pengawas.");
+                return;
+            }
+
+            // Simpan data
+            studentData = { nama, jk, kelas };
+            historyTokenTerpakai.push(token);
+
+            // Ganti Layar
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+            
+            isExamActive = true;
+            buatGridNavigasi();
+            tampilkanSoal(0);
+        }
+
+        // --- ANTI CHEAT SYSTEM ---
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isExamActive) {
+                tanganiKecurangan();
+            }
+        });
+
+        // Deteksi jika window kehilangan fokus (misal klik aplikasi lain)
+        window.addEventListener("blur", () => {
+             if (isExamActive) {
+                tanganiKecurangan();
+            }
+        });
+
+        function tanganiKecurangan() {
+            cheatCount++;
+            document.getElementById('cheat-count').innerText = cheatCount;
+            document.getElementById('cheat-warning').classList.remove('hidden');
+            
+            // Lanjut ke token berikutnya
+            currentTokenIndex++;
+            if (currentTokenIndex >= TOKEN_LIST.length) {
+                customAlert("Batas Maksimal Kecurangan Tercapai! Ujian Anda dihentikan secara sepihak dan nilai akan dikirim apa adanya.", () => {
+                    kirimDataKeSpreadsheet();
+                });
+                return;
+            }
+
+            // Tampilkan Modal Kunci
+            document.getElementById('lock-modal').classList.remove('hidden');
+            document.getElementById('input-new-token').value = "";
+        }
+
+        function bukaKunciUjian() {
+            const newToken = document.getElementById('input-new-token').value.toUpperCase();
+            if (newToken === TOKEN_LIST[currentTokenIndex]) {
+                document.getElementById('lock-modal').classList.add('hidden');
+                historyTokenTerpakai.push(newToken);
+                customAlert("Ujian dilanjutkan. Jangan ulangi kesalahan yang sama!");
+            } else {
+                customAlert("TOKEN SALAH!");
+            }
+        }
+        // ------------------------
+
+        function buatGridNavigasi() {
+            const grid = document.getElementById('grid-nav');
+            grid.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = `nav-btn`;
+                btn.innerText = i + 1;
+                btn.id = `nav-btn-${i}`;
+                btn.onclick = () => tampilkanSoal(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function tampilkanSoal(index) {
+            activeQuestionIndex = index;
+            const q = questions[index];
+            
+            document.getElementById('current-question-num').innerText = q.no;
+            document.getElementById('question-text').innerText = q.text;
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const optLetter = opt.charAt(0); // Ambil "A", "B", "C", atau "D"
+                const isChecked = userAnswers[index] === optLetter ? "checked" : "";
+                
+                const label = document.createElement('label');
+                label.className = `block p-3 border rounded-lg cursor-pointer hover:bg-blue-50 transition ${isChecked ? 'bg-blue-100 border-blue-500' : 'bg-gray-50'}`;
+                label.innerHTML = `
+                    <input type="radio" name="soal" value="${optLetter}" class="mr-2" ${isChecked} onchange="simpanJawaban(${index}, '${optLetter}')"> 
+                    <span>${opt}</span>
+                `;
+                optsContainer.appendChild(label);
+            });
+
+            updateWarnaNavigasi();
+        }
+
+        function simpanJawaban(questionIndex, answerLetter) {
+            userAnswers[questionIndex] = answerLetter;
+            tampilkanSoal(activeQuestionIndex); // Refresh UI
+        }
+
+        function updateWarnaNavigasi() {
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                btn.classList.remove('active', 'answered');
+                
+                if (userAnswers[i]) {
+                    btn.classList.add('answered');
+                }
+                if (i === activeQuestionIndex) {
+                    btn.classList.add('active');
+                }
+            }
+        }
+
+        function prevQuestion() {
+            if (activeQuestionIndex > 0) tampilkanSoal(activeQuestionIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (activeQuestionIndex < questions.length - 1) tampilkanSoal(activeQuestionIndex + 1);
+        }
+
+        // ==========================================
+        // FUNGSI PENGIRIMAN DATA
+        // ==========================================
+        function konfirmasiKirim() {
+            const dijawab = Object.keys(userAnswers).length;
+            if (dijawab < questions.length) {
+                customConfirm(`Anda baru menjawab ${dijawab} dari ${questions.length} soal. Yakin ingin mengirim sekarang?`, kirimDataKeSpreadsheet);
+            } else {
+                customConfirm("Apakah Anda yakin telah selesai dan ingin mengirim jawaban?", kirimDataKeSpreadsheet);
+            }
+        }
+
+        function kirimDataKeSpreadsheet() {
+            isExamActive = false; // Matikan deteksi anti-cheat saat proses kirim
+            document.getElementById('loading-modal').classList.remove('hidden');
+
+            // Hitung Skor
+            let skorBenar = 0;
+            let detailJawaban = {};
+
+            questions.forEach((q, index) => {
+                const jawabanSiswa = userAnswers[index] || "KOSONG";
+                detailJawaban[`Soal_${q.no}`] = jawabanSiswa;
+                
+                if (jawabanSiswa === q.answer) {
+                    skorBenar += 2;
+                }
+            });
+
+            // Pengurangan karena curang (2 poin per pelanggaran)
+            let skorAkhir = skorBenar - (cheatCount * 2);
+
+            const payload = {
+                nama: studentData.nama,
+                jk: studentData.jk,
+                kelas: studentData.kelas,
+                skorAkhir: skorAkhir,
+                jumlahKecurangan: cheatCount,
+                historyToken: historyTokenTerpakai,
+                jawaban: detailJawaban
+            };
+
+            if (GOOGLE_APP_SCRIPT_URL === "ISI_DENGAN_URL_WEB_APP_ANDA_DISINI") {
+                customAlert("Peringatan: URL Apps Script belum diisi di dalam kode HTML. Data tidak terkirim.");
+                document.getElementById('loading-modal').classList.add('hidden');
+                return;
+            }
+
+            // Perbaikan: Gunakan mode no-cors dan hindari parse response json
+            fetch(GOOGLE_APP_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8",
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                document.getElementById('loading-modal').classList.add('hidden');
+                customAlert(`Terima kasih! Ujian selesai.\nSkor Akhir Anda: ${skorAkhir}\nData berhasil tersimpan.`, () => {
+                    // Reset halaman
+                    window.location.reload();
+                });
+            })
+            .catch(error => {
+                document.getElementById('loading-modal').classList.add('hidden');
+                customAlert("Terjadi kesalahan jaringan. Coba klik Selesai & Kirim lagi.");
+                console.error("Error:", error);
+                isExamActive = true; // Aktifkan lagi jika gagal
+            });
+        }
+        
+        // Mencegah reload/back tidak sengaja
+        window.addEventListener('beforeunload', function (e) {
+            if (isExamActive) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+    </script>
+</body>
+</html>
